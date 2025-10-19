@@ -264,14 +264,14 @@ function buildOverlayMain() {
   // Load last saved coordinates (if any)
   let savedCoords = {};
   try { savedCoords = JSON.parse(GM_getValue('bmCoords', '{}')) || {}; } catch (_) { savedCoords = {}; }
-  const persistCoords = () => {
+  const persistCoords = (storeKey) => {
     try {
       const tx = Number(document.querySelector('#bm-input-tx')?.value || '');
       const ty = Number(document.querySelector('#bm-input-ty')?.value || '');
       const px = Number(document.querySelector('#bm-input-px')?.value || '');
       const py = Number(document.querySelector('#bm-input-py')?.value || '');
       const data = { tx, ty, px, py };
-      GM.setValue('bmCoords', JSON.stringify(data));
+      GM.setValue(`bmCoords${storeKey ? `-${storeKey}` : ''}`, JSON.stringify(data));
     } catch (_) {}
   };
   
@@ -493,6 +493,166 @@ function buildOverlayMain() {
 
     .addHr().buildElement()
 
+    .addDiv({'id': 'bm-contain-autodraw'})
+      .addDiv({'id': 'bm-contain-autodraw-start-coords', className: 'bm-contain-coords'})
+        .addButton({'id': 'bm-button-autodraw-start-coords', 'className': 'bm-help bm-coords-button', 'style': 'margin-top: 0;', 'innerHTML': '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 4 6"><circle cx="2" cy="2" r="2"></circle><path d="M2 6 L3.7 3 L0.3 3 Z"></path><circle cx="2" cy="2" r="0.7" fill="white"></circle></svg></svg>'},
+            (instance, button) => {
+              button.onclick = () => {
+                const coords = instance.apiManager?.coordsTilePixel; // Retrieves the coords from the API manager
+                if (!coords?.[0]) {
+                  instance.handleDisplayError('Coordinates are malformed! Did you try clicking on the canvas first?');
+                  return;
+                }
+                instance.updateInnerHTML('bm-autodraw-start-input-tx', coords?.[0] || '');
+                instance.updateInnerHTML('bm-autodraw-start-input-ty', coords?.[1] || '');
+                instance.updateInnerHTML('bm-autodraw-start-input-px', coords?.[2] || '');
+                instance.updateInnerHTML('bm-autodraw-start-input-py', coords?.[3] || '');
+                persistCoords("autodraw-start");
+              }
+            }
+          ).buildElement()
+          .addInput({'type': 'number', 'id': 'bm-autodraw-start-input-tx', 'placeholder': 'Tl X', 'min': 0, 'max': 2047, 'step': 1, 'required': true, 'value': (savedCoords.tx ?? '')}, (instance, input) => {
+            //if a paste happens on tx, split and format it into other coordinates if possible
+            input.addEventListener("paste", (event) => {
+              let splitText = (event.clipboardData || window.clipboardData).getData("text").split(" ").filter(n => n).map(Number).filter(n => !isNaN(n)); //split and filter all Non Numbers
+
+              if (splitText.length !== 4 ) { // If we don't have 4 clean coordinates, end the function.
+                return;
+              }
+
+              let coords = selectAllCoordinateInputs(document); 
+
+              for (let i = 0; i < coords.length; i++) { 
+                coords[i].value = splitText[i]; //add the split vales
+              }
+
+              event.preventDefault(); //prevent the pasting of the original paste that would overide the split value
+            })
+            const handler = () => persistCoords("autodraw-start");
+            input.addEventListener('input', handler);
+            input.addEventListener('change', handler);
+          }).buildElement()
+          .addInput({'type': 'number', 'id': 'bm-autodraw-start-input-ty', 'placeholder': 'Tl Y', 'min': 0, 'max': 2047, 'step': 1, 'required': true, 'value': (savedCoords.ty ?? '')}, (instance, input) => {
+            const handler = () => persistCoords("autodraw-start");
+            input.addEventListener('input', handler);
+            input.addEventListener('change', handler);
+          }).buildElement()
+          .addInput({'type': 'number', 'id': 'bm-autodraw-start-input-px', 'placeholder': 'Px X', 'min': 0, 'max': 2047, 'step': 1, 'required': true, 'value': (savedCoords.px ?? '')}, (instance, input) => {
+            const handler = () => persistCoords("autodraw-start");
+            input.addEventListener('input', handler);
+            input.addEventListener('change', handler);
+          }).buildElement()
+          .addInput({'type': 'number', 'id': 'bm-autodraw-start-input-py', 'placeholder': 'Px Y', 'min': 0, 'max': 2047, 'step': 1, 'required': true, 'value': (savedCoords.py ?? '')}, (instance, input) => {
+            const handler = () => persistCoords("autodraw-start");
+            input.addEventListener('input', handler);
+            input.addEventListener('change', handler);
+          }).buildElement()
+      .buildElement()
+      .addDiv({'id': 'bm-contain-autodraw-end-coords', className: 'bm-contain-coords'})
+        .addButton({'id': 'bm-button-autodraw-end-coords', 'className': 'bm-help', 'style': 'margin-top: 0;', 'innerHTML': '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 4 6"><circle cx="2" cy="2" r="2"></circle><path d="M2 6 L3.7 3 L0.3 3 Z"></path><circle cx="2" cy="2" r="0.7" fill="white"></circle></svg></svg>'},
+          (instance, button) => {
+            button.onclick = () => {
+              const coords = instance.apiManager?.coordsTilePixel; // Retrieves the coords from the API manager
+              if (!coords?.[0]) {
+                instance.handleDisplayError('Coordinates are malformed! Did you try clicking on the canvas first?');
+                return;
+              }
+              instance.updateInnerHTML('bm-autodraw-end-input-tx', coords?.[0] || '');
+              instance.updateInnerHTML('bm-autodraw-end-input-ty', coords?.[1] || '');
+              instance.updateInnerHTML('bm-autodraw-end-input-px', coords?.[2] || '');
+              instance.updateInnerHTML('bm-autodraw-end-input-py', coords?.[3] || '');
+              persistCoords("autodraw-end");
+            }
+          }
+        ).buildElement()
+        .addInput({'type': 'number', 'id': 'bm-autodraw-end-input-tx', 'placeholder': 'Tl X', 'min': 0, 'max': 2047, 'step': 1, 'required': true, 'value': (savedCoords.tx ?? '')}, (instance, input) => {
+          //if a paste happens on tx, split and format it into other coordinates if possible
+          input.addEventListener("paste", (event) => {
+            let splitText = (event.clipboardData || window.clipboardData).getData("text").split(" ").filter(n => n).map(Number).filter(n => !isNaN(n)); //split and filter all Non Numbers
+
+            if (splitText.length !== 4 ) { // If we don't have 4 clean coordinates, end the function.
+              return;
+            }
+
+            let coords = selectAllCoordinateInputs(document); 
+
+            for (let i = 0; i < coords.length; i++) { 
+              coords[i].value = splitText[i]; //add the split vales
+            }
+
+            event.preventDefault(); //prevent the pasting of the original paste that would overide the split value
+          })
+          const handler = () => persistCoords("autodraw-end");
+          input.addEventListener('input', handler);
+          input.addEventListener('change', handler);
+        }).buildElement()
+        .addInput({'type': 'number', 'id': 'bm-autodraw-end-input-ty', 'placeholder': 'Tl Y', 'min': 0, 'max': 2047, 'step': 1, 'required': true, 'value': (savedCoords.ty ?? '')}, (instance, input) => {
+          const handler = () => persistCoords("autodraw-end");
+          input.addEventListener('input', handler);
+          input.addEventListener('change', handler);
+        }).buildElement()
+        .addInput({'type': 'number', 'id': 'bm-autodraw-end-input-px', 'placeholder': 'Px X', 'min': 0, 'max': 2047, 'step': 1, 'required': true, 'value': (savedCoords.px ?? '')}, (instance, input) => {
+          const handler = () => persistCoords("autodraw-end");
+          input.addEventListener('input', handler);
+          input.addEventListener('change', handler);
+        }).buildElement()
+        .addInput({'type': 'number', 'id': 'bm-autodraw-end-input-py', 'placeholder': 'Px Y', 'min': 0, 'max': 2047, 'step': 1, 'required': true, 'value': (savedCoords.py ?? '')}, (instance, input) => {
+          const handler = () => persistCoords("autodraw-end");
+          input.addEventListener('input', handler);
+          input.addEventListener('change', handler);
+        }).buildElement()
+      .buildElement()
+      .addDiv({'id': 'bm-contain-autodraw-buttons'})
+        .addButton({'id': 'bm-button-autodraw-draw', 'textContent': 'Draw'}, (instance, button) => {
+          button.onclick = () => {
+
+            // Validate coordinates before starting autodraw
+            // Start coordinates
+            const coordTlX = document.querySelector('#bm-autodraw-start-input-tx');
+            if (!coordTlX.checkValidity()) {coordTlX.reportValidity(); instance.handleDisplayError('Start coordinates are malformed! Did you try clicking on the canvas first?'); return;}
+            const coordTlY = document.querySelector('#bm-autodraw-start-input-ty');
+            if (!coordTlY.checkValidity()) {coordTlY.reportValidity(); instance.handleDisplayError('Start coordinates are malformed! Did you try clicking on the canvas first?'); return;}
+            const coordPxX = document.querySelector('#bm-autodraw-start-input-px');
+            if (!coordPxX.checkValidity()) {coordPxX.reportValidity(); instance.handleDisplayError('Start coordinates are malformed! Did you try clicking on the canvas first?'); return;}
+            const coordPxY = document.querySelector('#bm-autodraw-start-input-py');
+            if (!coordPxY.checkValidity()) {coordPxY.reportValidity(); instance.handleDisplayError('Start coordinates are malformed! Did you try clicking on the canvas first?'); return;}
+
+            // End coordinates
+            const coordTlXEnd = document.querySelector('#bm-autodraw-end-input-tx');
+            if (!coordTlXEnd.checkValidity()) {coordTlXEnd.reportValidity(); instance.handleDisplayError('End coordinates are malformed! Did you try clicking on the canvas first?'); return;}
+            const coordTlYEnd = document.querySelector('#bm-autodraw-end-input-ty');
+            if (!coordTlYEnd.checkValidity()) {coordTlYEnd.reportValidity(); instance.handleDisplayError('End coordinates are malformed! Did you try clicking on the canvas first?'); return;}
+            const coordPxXEnd = document.querySelector('#bm-autodraw-end-input-px');
+            if (!coordPxXEnd.checkValidity()) {coordPxXEnd.reportValidity(); instance.handleDisplayError('End coordinates are malformed! Did you try clicking on the canvas first?'); return;}
+            const coordPxYEnd = document.querySelector('#bm-autodraw-end-input-py');
+            if (!coordPxYEnd.checkValidity()) {coordPxYEnd.reportValidity(); instance.handleDisplayError('End coordinates are malformed! Did you try clicking on the canvas first?'); return;}
+
+            const startCoords = {
+              tx: Number(coordTlX.value),
+              ty: Number(coordTlY.value),
+              px: Number(coordPxX.value),
+              py: Number(coordPxY.value)
+            };
+
+            const endCoords = {
+              tx: Number(coordTlXEnd.value),
+              ty: Number(coordTlYEnd.value),
+              px: Number(coordPxXEnd.value),
+              py: Number(coordPxYEnd.value)
+            };
+
+            instance.handleDisplayStatus('Starting AutoDraw the zone from (' +
+              `${startCoords.tx}, ${startCoords.ty}, ${startCoords.px}, ${startCoords.py}` +
+              `) to (` +
+              `${endCoords.tx}, ${endCoords.ty}, ${endCoords.px}, ${endCoords.py}` +
+              `)...`);
+          }
+        }).buildElement()
+      .buildElement()
+    .buildElement()
+
+    .addHr().buildElement()
+
     .addDiv({'id': 'bm-contain-automation'})
       // .addCheckbox({'id': 'bm-input-stealth', 'textContent': 'Stealth', 'checked': true}).buildElement()
       // .addButtonHelp({'title': 'Waits for the website to make requests, instead of sending requests.'}).buildElement()
@@ -500,7 +660,7 @@ function buildOverlayMain() {
       // .addCheckbox({'id': 'bm-input-possessed', 'textContent': 'Possessed', 'checked': true}).buildElement()
       // .addButtonHelp({'title': 'Controls the website as if it were possessed.'}).buildElement()
       // .addBr().buildElement()
-      .addDiv({'id': 'bm-contain-coords'})
+      .addDiv({'id': 'bm-contain-coords', className: 'bm-contain-coords'})
         .addButton({'id': 'bm-button-coords', 'className': 'bm-help', 'style': 'margin-top: 0;', 'innerHTML': '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 4 6"><circle cx="2" cy="2" r="2"></circle><path d="M2 6 L3.7 3 L0.3 3 Z"></path><circle cx="2" cy="2" r="0.7" fill="white"></circle></svg></svg>'},
           (instance, button) => {
             button.onclick = () => {

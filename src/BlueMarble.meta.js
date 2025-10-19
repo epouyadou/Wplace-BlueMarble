@@ -8,8 +8,8 @@
 // @supportURL   https://discord.gg/tpeBPy46hf
 // @homepageURL  https://bluemarble.lol/
 // @icon         https://raw.githubusercontent.com/SwingTheVine/Wplace-BlueMarble/8d02ac9cbe8f6861248152f2b0d632a0b4a830ee/dist/assets/Favicon.png
-// @updateURL    /home/alphamplyer/projects/Wplace-BlueMarble/dist/BlueMarble.user.js
-// @downloadURL  /home/alphamplyer/projects/Wplace-BlueMarble/dist/BlueMarble.user.js
+// @updateURL    https://github.com/epouyadou/Wplace-BlueMarble/raw/refs/heads/main/dist/BlueMarble.user.js
+// @downloadURL  https://github.com/epouyadou/Wplace-BlueMarble/raw/refs/heads/main/dist/BlueMarble.user.js
 // @match        https://wplace.live/*
 // @grant        GM_getResourceText
 // @grant        GM_addStyle
@@ -17,7 +17,7 @@
 // @grant        GM_getValue
 // @grant        GM_xmlhttpRequest
 // @connect      telemetry.thebluecorner.net
-// @resource     CSS-BM-File https://raw.githubusercontent.com/SwingTheVine/Wplace-BlueMarble/051271c433a42db968a865b00f81bb979ee7d13f/dist/BlueMarble.user.css
+// @resource     CSS-BM-File https://github.com/epouyadou/Wplace-BlueMarble/raw/refs/heads/main/dist/BlueMarble.user.css
 // ==/UserScript==
 
 // Wplace  --> https://wplace.live

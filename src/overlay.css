@@ -131,7 +131,7 @@ div#bm-overlay, div#bm-overlay-telemetry {
 }
 
 /* Question Mark button */
-.bm-help {
+.bm-help, .bm-coords-button {
   border: white 1px solid;
   height: 1.5em;
   width: 1.5em;
@@ -142,12 +142,12 @@ div#bm-overlay, div#bm-overlay-telemetry {
 }
 
 /* Pin button */
-#bm-button-coords {
+#bm-button-coords, #bm-button-autodraw-start-coords, #bm-button-autodraw-end-coords {
   vertical-align: middle;
 }
 
 /* Pin button image*/
-#bm-button-coords svg {
+#bm-button-coords svg, .bm-coords-button svg {
   width: 50%;
   margin: 0 auto;
   fill: #111;
@@ -172,7 +172,7 @@ div:has(> #bm-button-teleport) {
 }
 
 /* Tile (x, y) & Pixel (x, y) input fields */
-#bm-contain-coords input[type="number"] {
+.bm-contain-coords input[type="number"] {
   appearance: auto;
   -moz-appearance: textfield;
   width: 5.5ch;
@@ -183,8 +183,8 @@ div:has(> #bm-button-teleport) {
 }
 
 /* Removes scroll bar on tile & pixel input fields */
-#bm-contain-coords input[type="number"]::-webkit-outer-spin-button,
-#bm-contain-coords input[type="number"]::-webkit-inner-spin-button {
+.bm-contain-coords input[type="number"]::-webkit-outer-spin-button,
+.bm-contain-coords input[type="number"]::-webkit-inner-spin-button {
   -webkit-appearance: none;
   margin: 0;
 }
@@ -247,7 +247,7 @@ input[type="file"][id*="template"] {
 /* The elements that need spacing from each-other */
 #bm-contain-userinfo,
 #bm-contain-automation,
-#bm-contain-coords,
+.bm-contain-coords,
 #bm-contain-buttons-template,
 div:has(> #bm-input-file-template),
 #bm-output-status {
